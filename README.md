@@ -15,6 +15,20 @@ This action notarizes macOS applications or plug-ins. It does this by submitting
     appstore-connect-password: ${{ secrets.NOTARIZATION_PASSWORD }}
 ```
 
+## Skip Archiving
+
+If you already have a zip file or want to submit the product directly without archiving, you can use the `skip-archiving` option:
+
+```yaml
+- name: "Notarize Release Build"
+  uses: devbotsxyz/xcode-notarize@v1
+  with:
+    product-path: "Export/Rings.zip"
+    appstore-connect-username: ${{ secrets.NOTARIZATION_USERNAME }}
+    appstore-connect-password: ${{ secrets.NOTARIZATION_PASSWORD }}
+    skip-archiving: true
+```
+
 Note that notarization is not the final step. After Apple has notarized your application, you also want to _staple_ a notarization ticket to your product. This can be done with the [Xcode Staple](https://github.com/marketplace/actions/xcode-staple) action.
 
 ## Full Example

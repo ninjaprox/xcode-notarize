@@ -42,6 +42,7 @@ const parseConfiguration = () => {
         ascAPIIssuer: core.getInput("appstore-connect-api-issuer", {require: true}),
         primaryBundleId: core.getInput("primary-bundle-id"),
         verbose: core.getInput("verbose") === "true",
+        skipArchiving: core.getInput("skip-archiving") === "true",
     };
 
     if (!fs.existsSync(configuration.productPath)) {
@@ -126,17 +127,24 @@ const main = async () => {
     try {
         const configuration = parseConfiguration();
 
-        const archivePath = await core.group('Archiving Application', async () => {
-            const archivePath = await archive(configuration)
-            if (archivePath !== null) {
-                core.info(`Created application archive at ${archivePath}`);
-            }
-            return archivePath;
-        });
+        let archivePath;
 
-        if (archivePath == null) {
-            core.setFailed("Notarization failed");
-            return;
+        if (configuration.skipArchiving) {
+            core.info('Skipping archiving, using product path directly for notarization');
+            archivePath = configuration.productPath;
+        } else {
+            archivePath = await core.group('Archiving Application', async () => {
+                const archivePath = await archive(configuration)
+                if (archivePath !== null) {
+                    core.info(`Created application archive at ${archivePath}`);
+                }
+                return archivePath;
+            });
+
+            if (archivePath == null) {
+                core.setFailed("Notarization failed");
+                return;
+            }
         }
 
         await core.group('Submitting for Notarizing', async () => {

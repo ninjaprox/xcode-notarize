@@ -56,6 +56,11 @@ inputs:
     required: false
     default: 'false'
 
+  skip-archiving:
+    description: "Skip archiving and submit the file at product-path directly for notarization."
+    required: false
+    default: 'false'
+
 outputs:
   product-path:
     description: "Path to the product that was notarized"
